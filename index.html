@@ -3228,8 +3228,8 @@ kbd {
       if (barra) { rr(1846, 192, 10, Math.max(30, 158 * 4 / nc), 5); x.fillStyle = '#C8C8C8'; x.fill(); }
     }
 
-    // Grafico: colonne delle Ore Spedite con il valore sopra e la Qtà Spedita («n Pcs») scritta al centro della colonna.
-    // Le colonne stanno vicine al centro e si aggiungono giorno per giorno.
+    // Grafico come in Power BI: colonne delle Ore Spedite con il valore sopra e la linea della Qtà Spedita con «n Pcs»,
+    // tutte e due sulla stessa scala. Le colonne stanno vicine al centro e si aggiungono giorno per giorno.
     var COL_F = '#543575', COL_B = '#CA64FA', LINEA = '#49FF90';   // COL_F: il viola del bordo al 35 % sul fondo, come in Power BI
     tessera(8, 371, 1074, 681);
     var LEG = [['Ore Spedite', COL_F, COL_B], ['Qtà Spedita', LINEA, LINEA]], lx = 0;
@@ -3256,7 +3256,7 @@ kbd {
       var unaRiga = gg.every(function (g) { return aCapo(testoData(g)).length === 1 && largo(testoData(g), DF) <= spazio; }), YB = unaRiga ? 1010 : 972;
       // scala: da 0 al valore «tondo» sopra il più alto (373 → 400), come l'asse automatico di Power BI
       var piu = 0;
-      gg.forEach(function (g) { piu = Math.max(piu, g.ore || 0); });
+      gg.forEach(function (g) { piu = Math.max(piu, g.ore || 0, g.qta || 0); });
       var tetto = 1;
       if (piu > 0) { var mezzo = Math.pow(10, Math.floor(Math.log(piu) / Math.LN10)) / 2; tetto = Math.ceil(piu / mezzo - 1e-9) * mezzo; }
       function yDi(v) { return YB - (YB - YT) * Math.max(0, v || 0) / tetto; }
@@ -3269,19 +3269,21 @@ kbd {
         }
         if (pt.g.ore !== null && pt.g.ore !== undefined) testo(pbiNumero(o, 0), pt.cx, yo - 16, '25px', COL_B);
       });
-      // Qtà Spedita in una pillola verde al centro della colonna («83 Pcs»); se la colonna è troppo bassa, sopra il valore delle ore
-      punti.forEach(function (pt) {
-        var v = pt.g.qta;
-        if (v === null || v === undefined) return;
-        var o = Math.max(0, pt.g.ore || 0), yo = yDi(o), alta = YB - yo;
-        var a = pbiNumero(v, 0), la = largo(a, '600 25px'), lu = largo(' Pcs', '600 21px'), tot = la + lu;
-        var pw = tot + 28, ph = 40;   // pillola verde, scritta nera al centro
-        var yc = alta >= ph + 8 && pw <= lb - 8 ? (yo + YB) / 2 : yo - 58;
-        x.beginPath(); x.arc(pt.cx - pw / 2 + ph / 2, yc, ph / 2, Math.PI / 2, 3 * Math.PI / 2); x.arc(pt.cx + pw / 2 - ph / 2, yc, ph / 2, -Math.PI / 2, Math.PI / 2); x.closePath();
-        x.fillStyle = 'rgba(73, 255, 144, 0.55)'; x.fill();   // verde trasparente
-        var yy = yc + 9;
-        testo(a, pt.cx - tot / 2, yy, '600 25px', '#000000', 'left'); testo(' Pcs', pt.cx - tot / 2 + la, yy, '600 21px', '#000000', 'left');
-      });
+      // linea della Qtà Spedita
+      var conQta = punti.filter(function (pt) { return pt.g.qta !== null && pt.g.qta !== undefined; });
+      if (conQta.length) {
+        x.lineWidth = 5; x.strokeStyle = LINEA; x.lineJoin = 'round'; x.lineCap = 'round';
+        x.beginPath(); conQta.forEach(function (pt, i) { var yy = yDi(pt.g.qta); if (i) x.lineTo(pt.cx, yy); else x.moveTo(pt.cx, yy); }); x.stroke();
+        x.lineJoin = 'miter'; x.lineCap = 'butt';
+        // etichetta sopra il punto, sotto quando il punto è più basso dei vicini (come la mette Power BI)
+        conQta.forEach(function (pt, i) {
+          var v = pt.g.qta, prima = i ? conQta[i - 1].g.qta : null, dopo = i < conQta.length - 1 ? conQta[i + 1].g.qta : null;
+          var sotto = (prima !== null || dopo !== null) && (prima === null || v < prima) && (dopo === null || v < dopo);
+          if (sotto && yDi(v) + 33 > YB - 6) sotto = false;   // troppo vicino al fondo: sopra
+          var a = pbiNumero(v, 0), la = largo(a, '25px'), lu = largo(' Pcs', '21px'), tot = la + lu, yy = yDi(v) + (sotto ? 33 : -17);
+          testo(a, pt.cx - tot / 2, yy, '25px', LINEA, 'left'); testo(' Pcs', pt.cx - tot / 2 + la, yy, '21px', LINEA, 'left');
+        });
+      }
       // data sotto la colonna: su una riga se ci sta, se no va a capo (al massimo due righe)
       punti.forEach(function (pt) {
         var cx = pt.cx, t = testoData(pt.g), parole = t.split(' '), righe = aCapo(t);
