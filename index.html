@@ -3228,23 +3228,23 @@ kbd {
       if (barra) { rr(1846, 192, 10, Math.max(30, 158 * 4 / nc), 5); x.fillStyle = '#C8C8C8'; x.fill(); }
     }
 
-    // Grafico: una colonna per giorno, tutta alta uguale, divisa tra ore (sotto) e pezzi (sopra) in proporzione
+    // Grafico come in Power BI: colonne delle Ore Spedite con il valore sopra e la linea della Qtà Spedita con «n Pcs»,
+    // tutte e due sulla stessa scala. Le colonne stanno vicine al centro e si aggiungono giorno per giorno.
+    var COL_F = '#7F47A7', COL_B = '#CA64FA', LINEA = '#49FF90';
     tessera(8, 371, 1074, 681);
-    var LEG = [['Ore Spedite', VIOLA], ['Qtà Spedita', VERDE]], lx = 0;
+    var LEG = [['Ore Spedite', COL_F, COL_B], ['Qtà Spedita', LINEA, LINEA]], lx = 0;
     var larghi = LEG.map(function (l) { return 20 + largo(l[0], '26px'); }), totLeg = larghi[0] + 14 + larghi[1];
     lx = 545 - totLeg / 2;
     LEG.forEach(function (l, i) {
-      x.lineWidth = 3; x.strokeStyle = l[1]; x.beginPath(); x.arc(lx + 8, 400, 6.5, 0, 2 * Math.PI); x.stroke();
+      x.beginPath(); x.arc(lx + 8, 400, 7.5, 0, 2 * Math.PI); x.fillStyle = l[1]; x.fill(); x.lineWidth = 2; x.strokeStyle = l[2]; x.stroke();
       testo(l[0], lx + 20, 409, '26px', BIANCO, 'left');
       lx += larghi[i] + 14;
     });
     var gg = d.giorni, ng = gg.length;
     if (ng) {
-      // Come in Power BI: colonne larghe 270 con 16 di spazio tra l'una e l'altra, il gruppo al centro del grafico; i giorni
-      // si aggiungono man mano e solo quando non c'è più posto le colonne si stringono per riempire tutta la larghezza.
-      var PX0 = 112, PX1 = 995, YT = 439, passo = Math.min(286, (PX1 - PX0) / ng), lb = Math.min(passo * 0.947, 270);
-      var inizio = passo * ng < PX1 - PX0 - 1 ? 545 - passo * ng / 2 : PX0;
-      var DF = '22px', spazio = passo - 4;
+      var PX0 = 140, PX1 = 975, YT = 439, passo = Math.min(278, (PX1 - PX0) / ng), lb = passo * 0.953;
+      var inizio = (PX0 + PX1) / 2 - passo * ng / 2;
+      var DF = '21px', spazio = passo - 4;
       var testoData = function (g) { return g.data.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
       // la data va a capo dove serve, parola per parola, come fa Power BI
       var aCapo = function (t) {
@@ -3253,33 +3253,46 @@ kbd {
         if (r) righe.push(r);
         return righe;
       };
-      var unaRiga = gg.every(function (g) { return aCapo(testoData(g)).length === 1 && largo(testoData(g), DF) <= spazio; }), YB = unaRiga ? 1010 : 971;
-      function etichetta(n, unita, cx, y0, y1, colore) {
-        var h = y1 - y0;
-        if (h < 28) return;
-        var grande = Math.min(27, Math.max(17, h - 10)), piccolo = Math.round(grande * 0.82);
-        var a = pbiNumero(n, 0), la = largo(a, grande + 'px'), lu = largo(' ' + unita, piccolo + 'px'), tot = la + lu;
-        if (tot > lb - 12) return;
-        var yy = (y0 + y1) / 2 + grande * 0.36;
-        testo(a, cx - tot / 2, yy, grande + 'px', colore, 'left'); testo(' ' + unita, cx - tot / 2 + la, yy, piccolo + 'px', colore, 'left');
-      }
-      gg.forEach(function (g, i) {
-        var cx = inizio + passo * (i + 0.5), x0 = cx - lb / 2, o = Math.max(0, g.ore || 0), n = Math.max(0, g.qta || 0), tot = o + n;
-        if (tot > 0) {
-          var hv = (YB - YT) * n / tot, yMezzo = YT + hv;
-          if (n > 0) { x.fillStyle = VERDE_F; x.fillRect(x0, YT, lb, hv); x.lineWidth = 4; x.strokeStyle = VERDE; x.strokeRect(x0 + 2, YT + 2, lb - 4, Math.max(1, hv - 4)); }
-          if (o > 0) { x.fillStyle = VIOLA_F; x.fillRect(x0, yMezzo, lb, YB - yMezzo); x.lineWidth = 4; x.strokeStyle = VIOLA; x.strokeRect(x0 + 2, yMezzo + 2, lb - 4, Math.max(1, YB - yMezzo - 4)); }
-          if (n > 0) etichetta(n, 'Pcs', cx, YT, yMezzo, VERDE);
-          if (o > 0) etichetta(o, 'Ore', cx, yMezzo, YB, VIOLA);
+      var unaRiga = gg.every(function (g) { return aCapo(testoData(g)).length === 1 && largo(testoData(g), DF) <= spazio; }), YB = unaRiga ? 1010 : 972;
+      // scala: da 0 al valore «tondo» sopra il più alto (373 → 400), come l'asse automatico di Power BI
+      var piu = 0;
+      gg.forEach(function (g) { piu = Math.max(piu, g.ore || 0, g.qta || 0); });
+      var tetto = 1;
+      if (piu > 0) { var mezzo = Math.pow(10, Math.floor(Math.log(piu) / Math.LN10)) / 2; tetto = Math.ceil(piu / mezzo - 1e-9) * mezzo; }
+      function yDi(v) { return YB - (YB - YT) * Math.max(0, v || 0) / tetto; }
+      var punti = gg.map(function (g, i) { return { cx: inizio + passo * (i + 0.5), g: g }; });
+      punti.forEach(function (pt) {
+        var o = Math.max(0, pt.g.ore || 0), x0 = pt.cx - lb / 2, yo = yDi(o);
+        if (o > 0) {
+          x.fillStyle = COL_F; x.fillRect(x0, yo, lb, YB - yo);
+          x.lineWidth = 4; x.strokeStyle = COL_B; x.strokeRect(x0 + 2, yo + 2, lb - 4, Math.max(1, YB - yo - 4));
         }
-        // data sotto la colonna: su una riga se ci sta, se no va a capo (al massimo due righe)
-        var t = testoData(g), parole = t.split(' '), righe = aCapo(t);
+        if (pt.g.ore !== null && pt.g.ore !== undefined) testo(pbiNumero(o, 0), pt.cx, yo - 16, '25px', COL_B);
+      });
+      // linea della Qtà Spedita
+      var conQta = punti.filter(function (pt) { return pt.g.qta !== null && pt.g.qta !== undefined; });
+      if (conQta.length) {
+        x.lineWidth = 5; x.strokeStyle = LINEA; x.lineJoin = 'round'; x.lineCap = 'round';
+        x.beginPath(); conQta.forEach(function (pt, i) { var yy = yDi(pt.g.qta); if (i) x.lineTo(pt.cx, yy); else x.moveTo(pt.cx, yy); }); x.stroke();
+        x.lineJoin = 'miter'; x.lineCap = 'butt';
+        // etichetta sopra il punto, sotto quando il punto è più basso dei vicini (come la mette Power BI)
+        conQta.forEach(function (pt, i) {
+          var v = pt.g.qta, prima = i ? conQta[i - 1].g.qta : null, dopo = i < conQta.length - 1 ? conQta[i + 1].g.qta : null;
+          var sotto = (prima !== null || dopo !== null) && (prima === null || v < prima) && (dopo === null || v < dopo);
+          if (sotto && yDi(v) + 33 > YB - 6) sotto = false;   // troppo vicino al fondo: sopra
+          var a = pbiNumero(v, 0), la = largo(a, '25px'), lu = largo(' Pcs', '21px'), tot = la + lu, yy = yDi(v) + (sotto ? 33 : -17);
+          testo(a, pt.cx - tot / 2, yy, '25px', LINEA, 'left'); testo(' Pcs', pt.cx - tot / 2 + la, yy, '21px', LINEA, 'left');
+        });
+      }
+      // data sotto la colonna: su una riga se ci sta, se no va a capo (al massimo due righe)
+      punti.forEach(function (pt) {
+        var cx = pt.cx, t = testoData(pt.g), parole = t.split(' '), righe = aCapo(t);
         if (unaRiga) { testo(t, cx, 1041, DF, BIANCO); return; }
         if (righe.length === 1 && largo(t, DF) <= spazio) { testo(t, cx, 1012, DF, BIANCO); return; }
         var f = DF, r1 = righe[0], r2 = righe.slice(1).join(' ');
         if (righe.length > 2 || largo(r1, f) > spazio) {
           r1 = parole.slice(0, 2).join(' '); r2 = parole.slice(2).join(' ');
-          if (largo(r1, f) > spazio || largo(r2, f) > spazio) f = adatta(largo(r1, f) > largo(r2, f) ? r1 : r2, '', 22, 13, spazio);
+          if (largo(r1, f) > spazio || largo(r2, f) > spazio) f = adatta(largo(r1, f) > largo(r2, f) ? r1 : r2, '', 21, 13, spazio);
         }
         testo(r1, cx, 1012, f, BIANCO); testo(r2, cx, 1040, f, BIANCO);
       });
