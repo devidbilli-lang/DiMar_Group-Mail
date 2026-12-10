@@ -2337,7 +2337,7 @@ kbd {
   function pbiImmagine(d) {
     var SW = 1906, SH = 1072, k = (BOX_W * 2) / SW;
     var F = PBI_F;
-    var SFONDO = '#0B1220', TESSERA = '#131C2E', BORDO = '#1D2A42', BIANCO = '#EEF2F8', TRACCIA = '#F3F2F1';
+    var SFONDO = '#111213', TESSERA = '#1B1C1E', BORDO = '#2B2C30', BIANCO = '#EEF2F8', TRACCIA = '#F3F2F1';   // stile antracite del report (dic. 2026)
     var AZZ = PBI_COLORI['Assemblaggi'], VIOLA = PBI_COLORI['Efficacia'], ROSA = PBI_COLORI['Flusso Amont'], ARANCIO = PBI_COLORI['Stabilimento'];
     var c = document.createElement('canvas');
     c.width = BOX_W * 2; c.height = Math.round(SH * k);
@@ -2496,7 +2496,7 @@ kbd {
     var P = d.P || PBI_LV;
     var SW = 1879, SH = 1059, k = (BOX_W * 2) / SW;
     var F = PBI_F;
-    var SFONDO = '#0B1220', TESSERA = '#131C2E', BORDO = '#1D2A42', BIANCO = '#EEF2F8', TRACCIA = '#F3F2F1';
+    var SFONDO = '#111213', TESSERA = '#1B1C1E', BORDO = '#2B2C30', BIANCO = '#EEF2F8', TRACCIA = '#F3F2F1';   // stile antracite del report (dic. 2026)
     var ARANCIO = P.colore, VIOLA = '#A58BF5', VERDE = '#00FF95', MARRONE = P.fondo, BLU = '#33345A';   // ARANCIO e MARRONE: colore e fondo del marchio
     var c = document.createElement('canvas');
     c.width = BOX_W * 2; c.height = Math.round(SH * k);
@@ -2779,7 +2779,7 @@ kbd {
   function pbiImmagineReparto(d) {
     var P = d.R, SW = 1881, SH = 1056, k = (BOX_W * 2) / SW;
     var F = PBI_F;
-    var SFONDO = '#0B1220', TESSERA = '#131C2E', BORDO = '#1D2A42', BIANCO = '#FFFFFF', TRACCIA = '#F3F2F1';
+    var SFONDO = '#111213', TESSERA = '#1B1C1E', BORDO = '#2B2C30', BIANCO = '#FFFFFF', TRACCIA = '#F3F2F1';   // stile antracite del report (dic. 2026)
     var CIANO = P.colore, ARCO = P.coloreArco || P.colore, CIANO_T = P.coloreTesto, CIANO_CHIARO = P.chiaro, LINEA = P.coloreLinea || P.coloreTesto, ORO = '#FFC654', BARRA = '#65573B', VIOLA = P.coloreTarget || '#C750FF', LILLA = '#BB77FF', LILLA_CHIARO = '#F0E1FF', VERDE = P.coloreQta || '#27BB73', GRIGLIA = '#4A4D53';
     var c = document.createElement('canvas');
     c.width = BOX_W * 2; c.height = Math.round(SH * k);
