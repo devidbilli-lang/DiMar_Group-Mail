@@ -2372,7 +2372,7 @@ kbd {
       var tx = colX(i), ty = Y[0], col_ = PBI_COLORI[it.k] || '#FFFFFF';
       tessera(tx, ty, CW, H0);
       testo(it.k, tx + CW / 2, ty + 32, 'bold 32px', col_);
-      var cx = tx + CW / 2, cy = ty + 252, R = 174, LW = 61;
+      var cx = tx + CW / 2, cy = ty + 287, R = 197, LW = 68;   // archetto grande quanto il riquadro, senza 0% e 100% (dic. 2026)
       x.lineWidth = LW; x.lineCap = 'butt';
       x.strokeStyle = TRACCIA;
       x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.stroke();
@@ -2381,10 +2381,7 @@ kbd {
         if (q > 0) { x.strokeStyle = col_; x.beginPath(); x.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * q); x.stroke(); }
       }
       var tv = perc(it.v);
-      testo(tv, cx, cy - 12, '75px', col_);   // stessa grandezza con 2 o 3 cifre
-      x.fillStyle = '#C9D0DC'; x.font = '24px ' + F;
-      x.textAlign = 'left'; x.fillText('0%', cx - R - LW / 2, cy + 32);
-      x.textAlign = 'right'; x.fillText('100%', cx + R + LW / 2, cy + 32);
+      testo(tv, cx, cy - 14, '86px', col_);   // stessa grandezza con 2 o 3 cifre
     });
 
     // Card delle linee: nome in alto, sotto i due riquadri Efficienza ed Efficacia.
@@ -2568,7 +2565,7 @@ kbd {
       tessera(tx, ty, tw, 310);
       if (!it) return;
       testo(it.k, tx + tw / 2, ty + 36, 'bold 30px', it.c);
-      var cx = tx + tw / 2, cy = ty + 264, R = 182, LW = 64;
+      var cx = tx + tw / 2, cy = ty + 285, R = 186.5, LW = 64;   // archetto più grande, senza 0% e 100% (dic. 2026)
       x.lineWidth = LW; x.lineCap = 'butt';
       x.strokeStyle = TRACCIA;
       x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.stroke();
@@ -2577,9 +2574,7 @@ kbd {
         if (q > 0) { x.strokeStyle = it.c; x.beginPath(); x.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * q); x.stroke(); }
       }
       var tv = perc(it.v);
-      testo(tv, cx, cy - 14, '76px', it.c);   // stessa grandezza con 2 o 3 cifre
-      testo('0%', cx - R - LW / 2, cy + 31, '23px', BIANCO, 'left');
-      testo('100%', cx + R + LW / 2, cy + 31, '23px', BIANCO, 'right');
+      testo(tv, cx, cy - 13, '80px', it.c);   // stessa grandezza con 2 o 3 cifre
     });
 
     // Card delle linee: Efficienza sopra, Efficacia sotto
@@ -2664,10 +2659,11 @@ kbd {
       var passo = (PX1 - PX0) / np;
       var dateAsse = punti.map(function (p) { return p.data.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); });
       x.font = '21px ' + F;
-      var suUnaRiga = dateAsse.every(function (t) { return x.measureText(t).width <= passo - 24; });
+      // come Power BI: su una riga la data che ci sta, a capo solo quella che non ci sta
       punti.forEach(function (p, i) {
         var t = dateAsse[i];
-        if (suUnaRiga) testo(t, px(i), 1020, '21px', BIANCO);
+        x.font = '21px ' + F;
+        if (x.measureText(t).width <= passo - 24) testo(t, px(i), 1020, '21px', BIANCO);
         else {
           var taglio = t.lastIndexOf(' ');
           testo(t.slice(0, taglio), px(i), 1020, '21px', BIANCO, 'center', passo - 10);
@@ -2878,7 +2874,7 @@ kbd {
       var tx = g[0], tw = 538;
       tessera(tx, 8, tw, 264);
       testo(g[1], tx + tw / 2, 40, '27px', CIANO_T);
-      var cx = tx + 258, cy = 253, R = 170.5, LW = 61;
+      var cx = tx + tw / 2, cy = 261, R = 178, LW = 61;   // archetto al centro del riquadro, senza 0% e 100% (dic. 2026)
       x.lineWidth = LW; x.lineCap = 'butt';
       x.strokeStyle = TRACCIA; x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.stroke();
       if (g[2] !== null) {
@@ -2886,9 +2882,7 @@ kbd {
         if (q > 0) { x.strokeStyle = ARCO; x.beginPath(); x.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * q); x.stroke(); }
       }
       var tv = g[2] === null ? '(Vuoto)' : perc(g[2]);
-      testo(tv, cx, cy - 13, (tv.length > 4 ? 54 : 74) + 'px', CIANO_T);   // le % con 2 o 3 cifre uguali; più piccolo solo «(Vuoto)»
-      testo('0%', cx - R - LW / 2 - 8, cy, '21px', BIANCO, 'right');
-      testo('100%', cx + R + LW / 2 + 8, cy, '21px', BIANCO, 'left');
+      testo(tv, cx, cy - 12, (tv.length > 4 ? 56 : 75) + 'px', CIANO_T);   // le % con 2 o 3 cifre uguali; più piccolo solo «(Vuoto)»
     });
     tessera(1043, 8, 287, 264);
     x.lineWidth = 6; x.strokeStyle = ORO; x.strokeRect(1058, 25, 255, 231);
