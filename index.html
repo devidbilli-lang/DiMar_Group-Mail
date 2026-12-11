@@ -3398,20 +3398,20 @@ kbd {
     function freccia(cx, cy) { x.lineWidth = 2; x.strokeStyle = NERO; x.beginPath(); x.moveTo(cx - 9, cy - 5); x.lineTo(cx, cy + 4); x.lineTo(cx + 9, cy - 5); x.stroke(); }
 
     // Intestazione: righe bianche, logo DiMar bianco ai lati, al centro l'immagine caricata per questa pagina (se c'è), così com'è
-    function riga(x0, x1) { if (x1 - x0 > 2) { x.fillStyle = BIANCO; x.fillRect(x0, 62.5, x1 - x0, 7.5); } }
+    function riga(x0, x1) { if (x1 - x0 > 2) { x.fillStyle = BIANCO; x.fillRect(x0, 61, x1 - x0, 7.5); } }
     function logo(x0) {
-      if (!pbiLogoImg) { testo('DiMar', x0 + 73, 78, '50px', BIANCO); testo('G R O U P', x0 + 73, 92, '700 12px', BIANCO); return; }
+      if (!pbiLogoImg) { testo('DiMar', x0 + 47, 74, '38px', BIANCO); testo('G R O U P', x0 + 47, 83, '700 8px', BIANCO); return; }
       var t2 = document.createElement('canvas'); t2.width = pbiLogoImg.naturalWidth; t2.height = pbiLogoImg.naturalHeight;
       var tx = t2.getContext('2d'); tx.drawImage(pbiLogoImg, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = BIANCO; tx.fillRect(0, 0, t2.width, t2.height);
-      x.drawImage(t2, x0, 34, 146, 146 * t2.height / t2.width);
+      var lh = 94 * t2.height / t2.width; x.drawImage(t2, x0, 65 - lh / 2, 94, lh);   // piccolo, centrato sulla riga bianca
     }
     var centro = !!(pbiSfondiImg.orelv && pbiSfondi.orelv);
-    riga(2, 58); riga(1601, SW);
-    logo(60); logo(1453);
+    riga(0, 88); riga(1564, SW);
+    logo(99); logo(1460);
     if (centro) {
-      riga(208, 766); riga(880, 1448);
+      riga(203, 773); riga(872, 1449);
       pbiSfondoDisegna(x, 'orelv', 772, 10, 104, 108, function () { x.beginPath(); x.rect(768, 0, 112, 124); });
-    } else riga(208, 1448);
+    } else riga(203, 1449);
 
     // Filtri: Settimana, Data (tutto l'anno), Stabilimento (Floriano e Valentano)
     carta(5, 125, 127, 196); carta(138, 125, 380, 196); carta(524, 125, 171, 196);
