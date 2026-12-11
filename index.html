@@ -3373,14 +3373,14 @@ kbd {
   }
   // Ridisegna la pagina com'è in Power BI. Le misure sono quelle della pagina a 1651 × 937.
   function pbiImmagineOreLv(d) {
-    var SW = 1651, SH = 937, k = (BOX_W * 2) / SW, F = PBI_F;
+    var SW = 1651, SH = 929, k = (BOX_W * 2) / SW, F = PBI_F;
     var NERO = '#000000', BIANCO = '#FFFFFF', CARTA = '#1A1A1A', ROSSO = '#D64554', VERDE = '#3DF58F', GIALLO = '#FAFF5B';
     var VAL = '#FF54CC', VAL_F = '#5F2B4F', FLO = '#13FFF7', FLO_F = '#185F5C';
     var c = document.createElement('canvas');
     c.width = BOX_W * 2; c.height = Math.round(SH * k);
     var x = c.getContext('2d');
     x.scale(k, k);
-    x.fillStyle = BIANCO; x.fillRect(0, 0, SW, SH);
+    x.fillStyle = NERO; x.fillRect(0, 0, SW, SH);   // la pagina ora ha lo sfondo nero
     x.textBaseline = 'alphabetic';
     function rr(x0, y0, w, h, r) {
       x.beginPath();
@@ -3397,12 +3397,12 @@ kbd {
     function vuoto(v) { return v === null || v === undefined; }
     function freccia(cx, cy) { x.lineWidth = 2; x.strokeStyle = NERO; x.beginPath(); x.moveTo(cx - 9, cy - 5); x.lineTo(cx, cy + 4); x.lineTo(cx + 9, cy - 5); x.stroke(); }
 
-    // Intestazione: righe nere, logo DiMar ai lati, al centro l'immagine caricata per questa pagina (se c'è)
-    function riga(x0, x1) { if (x1 - x0 > 2) { x.fillStyle = NERO; x.fillRect(x0, 62.5, x1 - x0, 7.5); } }
+    // Intestazione: righe bianche, logo DiMar bianco ai lati, al centro l'immagine caricata per questa pagina (se c'è), così com'è
+    function riga(x0, x1) { if (x1 - x0 > 2) { x.fillStyle = BIANCO; x.fillRect(x0, 62.5, x1 - x0, 7.5); } }
     function logo(x0) {
-      if (!pbiLogoImg) { testo('DiMar', x0 + 73, 78, '50px', NERO); testo('G R O U P', x0 + 73, 92, '700 12px', NERO); return; }
+      if (!pbiLogoImg) { testo('DiMar', x0 + 73, 78, '50px', BIANCO); testo('G R O U P', x0 + 73, 92, '700 12px', BIANCO); return; }
       var t2 = document.createElement('canvas'); t2.width = pbiLogoImg.naturalWidth; t2.height = pbiLogoImg.naturalHeight;
-      var tx = t2.getContext('2d'); tx.drawImage(pbiLogoImg, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = NERO; tx.fillRect(0, 0, t2.width, t2.height);
+      var tx = t2.getContext('2d'); tx.drawImage(pbiLogoImg, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = BIANCO; tx.fillRect(0, 0, t2.width, t2.height);
       x.drawImage(t2, x0, 34, 146, 146 * t2.height / t2.width);
     }
     var centro = !!(pbiSfondiImg.orelv && pbiSfondi.orelv);
@@ -3454,7 +3454,7 @@ kbd {
       testo(sv, b[0] + 115, 263, adatta(sv, '700 ', 52, 24, 200), b[2]);
     });
 
-    // Grafico: colonne Floriano (sotto) + Valentano (sopra), totale in cima, linea gialla dell'obiettivo Chemin
+    // Grafico: colonne Floriano (sotto) + Valentano (sopra), totale in cima, curva gialla dell'obiettivo Chemin
     carta(5, 328, 1643, SH - 328 + 12);
     var LEG = [['Floriano', FLO, false], ['Valentano', VAL, false], ['Chemin', GIALLO, true]];
     var lungh = LEG.map(function (l) { return 18 + largo(l[0], '24px'); }), totLeg = lungh.reduce(function (a, b) { return a + b; }, 0) + 12 * (LEG.length - 1), lx = 825 - totLeg / 2;
@@ -3466,35 +3466,62 @@ kbd {
     });
     var gg = d.giorni, ng = gg.length;
     if (ng) {
-      var PX0 = 117, PX1 = 1537, YT = 392, YB = 892, passo = (PX1 - PX0) / ng, lb = Math.min(passo * 0.944, 520);
+      var PX0 = 117, PX1 = 1537, YT = 392, YB = 887, passo = (PX1 - PX0) / ng, lb = Math.min(passo * 0.944, 520);
       var massimo = 0;
       gg.forEach(function (g) { massimo = Math.max(massimo, Math.max(0, g.flo || 0) + Math.max(0, g.val || 0), g.href || 0); });
-      var mezzo = massimo > 0 ? Math.pow(10, Math.floor(Math.log(massimo) / Math.LN10)) / 2 : 1, cima = massimo > 0 ? Math.ceil(massimo / mezzo) * mezzo : 1;
+      var cima = massimo > 0 ? massimo : 1;   // come in Power BI: il valore più alto tocca la cima del grafico
       var yDi = function (v) { return YB - (YB - YT) * v / cima; };
       function dentro(n, cxx, y0, y1, colore) {
         if (y1 - y0 < 28) return;
         var s2 = pbiNumero(n, 0), f2 = adatta(s2, '', 24, 14, lb - 16);
         testo(s2, cxx, (y0 + y1) / 2 + 9, f2, colore);
       }
+      var etichette = [];   // dove stanno i totali delle colonne: le etichette gialle che ci finirebbero sopra non si scrivono
       gg.forEach(function (g, i) {
         var cxx = PX0 + passo * (i + 0.5), x0 = cxx - lb / 2, f = Math.max(0, g.flo || 0), v = Math.max(0, g.val || 0), tot = f + v;
         if (f > 0) { var yf = yDi(f); x.fillStyle = FLO_F; x.fillRect(x0, yf, lb, YB - yf); x.lineWidth = 4; x.strokeStyle = FLO; x.strokeRect(x0 + 2, yf + 2, lb - 4, Math.max(1, YB - yf - 4)); dentro(f, cxx, yf, YB, FLO); }
         if (v > 0) { var y0v = yDi(tot), y1v = yDi(f); x.fillStyle = VAL_F; x.fillRect(x0, y0v, lb, y1v - y0v); x.lineWidth = 4; x.strokeStyle = VAL; x.strokeRect(x0 + 2, y0v + 2, lb - 4, Math.max(1, y1v - y0v - 4)); dentro(v, cxx, y0v, y1v, VAL); }
-        if (tot > 0) testo(pbiNumero(tot, 0), cxx, yDi(tot) - 13, adatta(pbiNumero(tot, 0), '', 24, 14, lb), BIANCO);
+        if (tot > 0) {
+          var stt = pbiNumero(tot, 0), ftt = adatta(stt, '', 24, 14, lb), ltt = largo(stt, ftt);
+          testo(stt, cxx, yDi(tot) - 13, ftt, BIANCO);
+          etichette.push([cxx - ltt / 2, yDi(tot) - 13 - 20, cxx + ltt / 2, yDi(tot) - 13 + 4]);
+        }
         var t = g.data.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        testo(t, cxx, 919, adatta(t, '', 22, 12, passo - 10), BIANCO);
+        testo(t, cxx, 913, adatta(t, '', 22, 12, passo - 10), BIANCO);
       });
-      // la linea dell'obiettivo passa sopra le colonne, con i valori in giallo
+      // la linea dell'obiettivo passa sopra le colonne, morbida come in Power BI (curva monotona: non sale né scende oltre
+      // i punti), con i valori in giallo
       var punti = [];
       gg.forEach(function (g, i) { if (!vuoto(g.href)) punti.push([PX0 + passo * (i + 0.5), yDi(g.href), g.href]); });
       if (punti.length > 1) {
-        x.lineWidth = 5; x.strokeStyle = GIALLO; x.lineJoin = 'round'; x.beginPath();
-        punti.forEach(function (pt, j) { if (j) x.lineTo(pt[0], pt[1]); else x.moveTo(pt[0], pt[1]); });
-        x.stroke();
+        // pendenze come la curva «monotona» di d3: dentro, la media armonica dei due tratti (0 se uno è piatto o cambia verso)
+        var n = punti.length, dx = [], m = [], t = [], j;
+        for (j = 0; j < n - 1; j++) { dx[j] = punti[j + 1][0] - punti[j][0]; m[j] = (punti[j + 1][1] - punti[j][1]) / dx[j]; }
+        for (j = 1; j < n - 1; j++) {
+          var pm = (m[j - 1] * dx[j] + m[j] * dx[j - 1]) / (dx[j - 1] + dx[j]);
+          t[j] = (Math.sign(m[j - 1]) + Math.sign(m[j])) * Math.min(Math.abs(m[j - 1]), Math.abs(m[j]), 0.5 * Math.abs(pm)) || 0;
+        }
+        if (n === 2) { t[0] = m[0]; t[1] = m[0]; }
+        else { t[0] = (3 * m[0] - t[1]) / 2; t[n - 1] = (3 * m[n - 2] - t[n - 2]) / 2; }
+        x.lineWidth = 5; x.strokeStyle = GIALLO; x.lineJoin = 'round'; x.lineCap = 'round'; x.beginPath();
+        x.moveTo(punti[0][0], punti[0][1]);
+        for (j = 0; j < n - 1; j++) {
+          var h = dx[j] / 3;
+          x.bezierCurveTo(punti[j][0] + h, punti[j][1] + h * t[j], punti[j + 1][0] - h, punti[j + 1][1] - h * t[j + 1], punti[j + 1][0], punti[j + 1][1]);
+        }
+        x.stroke(); x.lineCap = 'butt';
       }
       punti.forEach(function (pt) {
         x.beginPath(); x.arc(pt[0], pt[1], 6.5, 0, 2 * Math.PI); x.fillStyle = GIALLO; x.fill();
-        testo(pbiNumero(pt[2], 0), pt[0], pt[1] - 20, '24px', GIALLO);
+      });
+      // il valore va sopra il punto; se lassù non c'è posto (punto in cima al grafico) va sotto. Se coprirebbe il totale
+      // di una colonna, come fa Power BI non si scrive.
+      punti.forEach(function (pt) {
+        var s = pbiNumero(pt[2], 0), l = largo(s, '24px'), y = pt[1] - 20;
+        if (y - 20 < YT - 8) y = pt[1] + 36;
+        var box = [pt[0] - l / 2, y - 20, pt[0] + l / 2, y + 4];
+        if (etichette.some(function (e) { return box[0] < e[2] && box[2] > e[0] && box[1] < e[3] && box[3] > e[1]; })) return;
+        testo(s, pt[0], y, '24px', GIALLO);
       });
     }
     return { src: c.toDataURL('image/png'), ratio: c.height / c.width };
